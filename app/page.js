@@ -28,10 +28,10 @@ export default async function Home() {
               Welcome to Osteria 1 Rosso
             </h1>
             <Link
-              href="/menu"
+              href="/booking"
               className="mt-6 px-6 py-3 bg-accent-700 text-lg font-semibold rounded-lg hover:bg-accent-400 transition-all animate__animated animate__fadeIn animate__delay-1s"
             >
-              Explore Our Menu
+              Book a Table
             </Link>
           </div>
         </div>
