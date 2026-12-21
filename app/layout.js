@@ -1,55 +1,65 @@
-import { Josefin_Sans } from "next/font/google";
-import Header from "./_components/Header";
 import "./globals.css";
-import ScrollToFooter from "./_components/Scroll";
-import CookieBanner from "./_components/CookieBanner";
+import SiteShell from "./_components/SiteShell";
 
-const josefin = Josefin_Sans({
-  subsets: ["latin"],
-  display: "swap",
-});
+const SITE_URL = "https://www.anticaosteria1rosso.com";
 
 export const metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    template: "%s : Osteria 1 Rosso",
-    default: " Osteria 1 Rosso",
+    default: "Antica Osteria 1 Rosso | Tuscan Restaurant in Florence",
+    template: "%s | Antica Osteria 1 Rosso",
+  },
+  description:
+    "Discover authentic Tuscan cuisine, fresh pasta and bistecca alla fiorentina at Antica Osteria 1 Rosso in the heart of Florence. Explore the menu and reserve a table.",
+  openGraph: {
+    type: "website",
+    url: SITE_URL,
+    siteName: "Antica Osteria 1 Rosso",
+    title: "Antica Osteria 1 Rosso — Firenze",
+    description:
+      "Traditional Tuscan cuisine and warm Florentine hospitality since 1960.",
+    images: ["/osteria-images/rimage.jpg"],
+    locale: "en_GB",
+    alternateLocale: ["it_IT"],
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 
-export default async function RootLayout({ children }) {
+export default function RootLayout({ children }) {
+  const restaurant = {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    name: "Antica Osteria 1 Rosso",
+    url: SITE_URL,
+    image: `${SITE_URL}/osteria-images/rimage.jpg`,
+    telephone: "+39 055 9867067",
+    email: "osteriaunorosso@gmail.com",
+    servesCuisine: ["Tuscan", "Italian"],
+    acceptsReservations: true,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Borgo Ognissanti 1/R",
+      addressLocality: "Firenze",
+      postalCode: "50123",
+      addressCountry: "IT",
+    },
+    menu: `${SITE_URL}/menu`,
+    sameAs: ["https://www.instagram.com/anticaosteria1rosso/"],
+  };
+
   return (
     <html lang="en">
-      <head>
-        <link rel="icon" href="/favicon.ico" />
-        {/* Google Tag Manager */}
+      <body>
         <script
+          type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: `
-            (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-            new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-            'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-            })(window,document,'script','dataLayer','GTM-N9WGLNF7');
-          `,
+            __html: JSON.stringify(restaurant).replace(/</g, "\\u003c"),
           }}
         />
-        {/* End Google Tag Manager */}
-      </head>
-      <body className={`${josefin.className} overflow-x-hidden`}>
-        {/* Google Tag Manager (noscript) */}
-        <noscript>
-          <iframe
-            src="https://www.googletagmanager.com/ns.html?id=GTM-N9WGLNF7"
-            height="0"
-            width="0"
-            style={{ display: "none", visibility: "hidden" }}
-          ></iframe>
-        </noscript>
-        {/* End Google Tag Manager (noscript) */}
-
-        <Header />
-        <CookieBanner />
-        <main className="relative">{children}</main>
+        <SiteShell>{children}</SiteShell>
       </body>
     </html>
   );

@@ -1,20 +1,3 @@
-import MenuNew from "../_components/MenuNew";
-import imagebg from "../../public/osteria-images/imagebg2.jpg";
-
-export default function MenuPage() {
-  return (
-    <div
-      className="min-h-screen bg-gray-100 flex flex-col items-center "
-      style={{
-        backgroundImage: `url(${imagebg.src})`,
-      }}
-    >
-      <h1 className="text-xl font-bold text-center text-white mt-[120px] mb-4">
-        Our special menu for New Year&apos;s Eve
-      </h1>
-      <div className="-mt-8 w-full">
-        <MenuNew />
-      </div>
-    </div>
-  );
-}
+import { NewYearPage } from "../_components/RestaurantPage";
+export const metadata = { title: "New Year's Eve Dinner", description: "Discover our New Year's Eve special menus and request a reservation in Florence.", alternates: { canonical: "/new-year" } };
+export default function Page() { return <NewYearPage/>; }

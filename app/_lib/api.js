@@ -4,7 +4,7 @@ const API_KEY = "AIzaSyAh4XQWIUmpr36ew1SANDe9jys0PIywnUM";
 export default async function getReviews() {
   try {
     const res = await fetch(
-      `https://maps.googleapis.com/maps/api/place/details/json?placeid=${PLACE_ID}&fields=name,rating,reviews&key=${API_KEY}`
+      `https://maps.googleapis.com/maps/api/place/details/json?placeid=${PLACE_ID}&fields=name,rating,reviews&key=${API_KEY}`, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(6000) }
     );
 
     if (!res.ok) {
@@ -12,13 +12,11 @@ export default async function getReviews() {
     }
 
     const data = await res.json();
-    console.log("Fetched Data:", data); // Verify if the data is being received
 
     // Check if data.result and data.result.reviews exist
     if (data.result && data.result.reviews) {
       return data.result.reviews;
     } else {
-      console.log("No reviews found.");
       return [];
     }
   } catch (error) {
