@@ -1,7 +1,8 @@
 const PLACE_ID = "ChIJBWiZm6tWKhMRfu32dauQp9E";
-const API_KEY = "AIzaSyAh4XQWIUmpr36ew1SANDe9jys0PIywnUM";
+import { GOOGLE_PLACES_API_KEY as API_KEY } from "./bookingConfig.mjs";
 
 export default async function getReviews() {
+  if (!API_KEY) return [];
   try {
     const res = await fetch(
       `https://maps.googleapis.com/maps/api/place/details/json?placeid=${PLACE_ID}&fields=name,rating,reviews&key=${API_KEY}`, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(6000) }

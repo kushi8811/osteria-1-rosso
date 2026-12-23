@@ -1,61 +1,58 @@
-# Antica Osteria 1 Rosso — 2026 website
+# Antica Osteria 1 Rosso — direct instant bookings
 
-A complete Next.js redesign of the restaurant's original project, with its supplied 2026 menu, English/Italian navigation and content, original restaurant and staff photographs, and a new editorial steak image created for this project.
+This is the latest restaurant website design, using the restaurant's original working Supabase integration. No environment file, database function, SQL migration or service-role key is required.
 
-## Launch on your Mac
+## December 31 update
+The New Year's Eve feature now includes the supplied English and Italian menus, first seating 19:00–21:00 (€65 per person), second seating 21:00–00:00 (€80 per person), and drinks excluded. The existing contact-only booking rule for December 31 is unchanged. Telephone: +39 0559867067. WhatsApp: +39 3397350706. Both channels and the email address are presented separately on the website and in reservation messages.
 
-1. Extract the ZIP.
-2. Open the extracted `osteria-1-rosso-redesign` folder in VS Code.
-3. In the terminal inside that folder run:
+## Run locally
 
-   ```sh
-   npm run dev
-   ```
-
-4. Open http://localhost:3000 (the terminal will tell you if another port is used).
-
-Node.js 20 or 22 LTS and npm are recommended. On the first launch, the dev script runs `npm ci` automatically if Next.js is not installed. You need internet for that first installation. Subsequent launches use the local dependencies. The ZIP deliberately does not bundle platform-specific `node_modules` or generated `.next` output.
-
-## Production
+Open the extracted project in VS Code and run:
 
 ```sh
-npm ci
-npm run build
-npm run start
+npm install
+npm run dev
 ```
 
-In Vercel, import the project as a Next.js application, use the standard build command, and connect `anticaosteria1rosso.com`. The package lock pins the installation tested here. React's stable version replaces the previous release candidate, and the incompatible cookie package is no longer needed. Keep the new domain verified before testing real bookings.
+Visit http://localhost:3000/booking. Node.js 22+ is recommended (the older Node 20 Supabase message is a warning, not the booking failure).
 
-## What's included
+The complete original integration configuration is already present in the server-side file `app/_lib/bookingConfig.mjs` (Gmail sender and app password, existing Supabase URL/anon key, Google Places API key and public site URL). It is only imported by server modules, not browser components. This project is a private copy; don't publish its credentials or include them in a public repository.
 
-- Homepage with a romantic, rustic Florence-inspired editorial design, the 2026 menu's signature dishes, original restaurant photography, and a new AI-generated steak photograph.
-- Responsive menus with all 2026 dishes, prices, printed allergen references, the unmodified original PDF, and a ten-page original menu viewer. The original regular menu images have been removed.
-- Our story, gallery with keyboard-enabled lightbox, New Year's Eve menu, and booking pages.
-- Italian/English content and persistent language selection; Italian menu names are kept authentic and English menu descriptions are presented to English-language visitors.
-- Search metadata for each page, Restaurant structured data, sitemap and robots.txt for the new domain.
-- Existing Google review lookup and Google Tag Manager ID. Analytics loads only after optional cookie acceptance; review retrieval gracefully falls back to a Google Maps link.
-- Existing Supabase bookings table, Gmail SMTP credentials and booking status vocabulary. The owner receives the accept/reject link at the new .com domain; the link opens a confirmation screen before updating the database and emailing the guest.
-- The old WhatsApp link used a fictitious number, so the booking page uses the actual restaurant phone instead. Add a verified WhatsApp number later if required.
+## What the booking system does
 
-## Booking configuration and live verification
+- Saves one row directly to the **existing bookings table** exactly as the old site did, changing the status to `accepted` for immediate confirmation.
+- No new fields, table changes, RPC calls or SQL setup. December 31 remains contact-only; normal times, date validation and maximum 20 guests per individual reservation are retained.
+- Sends an Italian notification to the restaurant and a bilingual-choice confirmation email to the customer.
+- Database insertion happens first. Even if Gmail fails to authenticate, the reservation remains saved and accepted, the guest gets the reservation reference and an honest warning that the email failed, and is asked to phone the restaurant if the owner notification failed. Do not book a second time.
+- The full simultaneous 20-seat capacity check was removed to restore the original no-migration integration at the owner's request. The 20-guest maximum now applies per reservation, not across concurrent reservations. The restaurant must manage overlapping reservations/walk-ins manually.
+- The existing pending requests from the previous website are unchanged. Check them separately. Any old SQL functions from an earlier attempt are not used. If someone previously revoked the original anon key's insert permission, it must be restored to make the original connection work (no such migration is required otherwise).
 
-The credentials supplied in the original project have been preserved in server-side source as requested. The mail variables in `app/_lib/bookingConfig.js` can also be overridden by Vercel environment variables: `GMAIL_APP_PASSWORD`, `GMAIL_USER`, `BUSINESS_EMAIL`, `SITE_URL` (default `https://www.anticaosteria1rosso.com`).
+## Check the integrations
 
-Keep this project private: it still contains the original integration credentials. Never upload the supplied ZIP to a public repository.
+```sh
+npm run check:database
+npm run check:mail
+```
 
-The reservation flow is a request, not an instant confirmation. The restaurant must accept or reject it. If the request is saved but the owner-notification email fails, the visitor is advised to call instead of submitting a duplicate request.
+The database check accesses the original table endpoint without reading personal booking records or creating a reservation. Its result does not prove that row insertion is permitted. The real booking test verifies this.
 
-Before going live, make one agreed test reservation using the new domain, verify the pending row in Supabase, check the restaurant inbox and approve it from the new domain. Verify that the status changes to accepted and that the test guest receives confirmation. The existing Supabase row-level permissions must allow the relevant operations. A genuine booking and email were not sent during the redesign.
+If SMTP returns EAUTH, the original password is being rejected by Gmail. Update the one `GMAIL_APP_PASSWORD` value in `app/_lib/bookingConfig.mjs` using a freshly generated Google App Password from the sender's account (https://myaccount.google.com/apppasswords). The exact supplied original app password was restored, not a newly generated password. The previous Google authentication rejection cannot be corrected by changing Next.js or Supabase.
 
-The New Year's Eve artwork is from the old project, not the new regular menu. Confirm its accuracy and the actual offer with the restaurant before publishing. On the updated page the guest is prompted to confirm the active special menu and availability.
+To send a mail-only test to the restaurant inbox, without creating a booking:
 
-## Sources and asset locations
+```sh
+npm run check:mail -- --send
+```
 
-- Restaurant-supplied original photographs: `public/osteria-images/`.
-- New generated promotional steak image: `public/osteria-images/bistecca-editorial.png` (illustrative).
-- The supplied current menu: `public/menu-2026/menu-osteria-2026.pdf`.
-- Original menu page renders: `public/menu-2026/page-01.jpg` through `page-10.jpg`.
-- Editable menu data: `app/_components/Menu2026.js`.
-- Local typefaces and OFL licenses: `public/fonts/`.
+Once ready, coordinate a clearly marked test booking on localhost using your own email and check the existing Supabase bookings table for the new accepted row, the restaurant inbox and your inbox. Local booking submissions still write to the real database, so remove the test booking afterwards. If the email fails, the UI shows its actual delivery status instead of pretending it went through.
 
-The restaurant should verify the current menu's printed allergen references and prices before publication. Lack of an allergen number is not a guarantee that a dish is allergen-free.
+## Deploy
+
+The project preserves the latest bilingual design, carousel, New Year's Eve feature, new telephone, Florence location section and SEO. No DNS changes are needed. Copy into your existing Git project and deploy to the existing Vercel project after the live reservation and both inboxes have been tested. The restored configuration contains private credentials; do not push them to a public/shared repository.
+
+```sh
+npm test
+npm run build
+```
+
+Local automated tests simulate the database and mail service: valid booking, duplicate rejection, bad Gmail credentials after successful insertion, independent notification failures and input validation. Building successfully and these tests do not prove live email delivery. No real reservation was created by automated checks.

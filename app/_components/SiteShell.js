@@ -3,14 +3,13 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { CONTACT_DETAILS } from "../_lib/contactDetails.mjs";
 
 const LanguageContext = createContext(null);
 export const useLanguage = () => useContext(LanguageContext);
 export const IMAGE = "/osteria-images/";
 export const CONTACT = {
-  phone: "+390559867067",
-  phoneDisplay: "+39 055 9867067",
-  email: "osteriaunorosso@gmail.com",
+  ...CONTACT_DETAILS,
   address: "Borgo Ognissanti, 1/R, Firenze",
   maps: "https://maps.app.goo.gl/vHoyNqe29Ya7tMRV6",
   instagram: "https://www.instagram.com/anticaosteria1rosso/",
@@ -33,7 +32,6 @@ function Header() {
     ["/about", t("Our story", "La storia")],
     ["/menu", t("Menu", "Menu")],
     ["/gallery", t("Gallery", "Galleria")],
-    ["/new-year", t("New Year's Eve", "Capodanno")],
   ];
 
   useEffect(() => { setOpen(false); }, [pathname]);
@@ -48,7 +46,7 @@ function Header() {
     <div className="topbar">
       <div className="wrap topbar-inner">
         <span>{t("Traditional Tuscan cooking · Florence, Italy", "Cucina toscana tradizionale · Firenze, Italia")}</span>
-        <a href={`tel:${CONTACT.phone}`}>{CONTACT.phoneDisplay}</a>
+        <div className="topbar-contact"><a href={`tel:${CONTACT.phone}`}>{t("Tel.","Tel.")} {CONTACT.phoneDisplay}</a><a href={CONTACT.whatsappHref} target="_blank" rel="noreferrer">WhatsApp {CONTACT.whatsappDisplay}</a></div>
       </div>
     </div>
     <div className="wrap header-inner">
@@ -60,7 +58,10 @@ function Header() {
         <div className="language-toggle" aria-label={t("Language", "Lingua")}>
           <button type="button" onClick={() => setLang("en")} aria-pressed={lang==="en"}>EN</button><span>/</span><button type="button" onClick={() => setLang("it")} aria-pressed={lang==="it"}>IT</button>
         </div>
-        <Link href="/booking" className="button header-book">{t("Book a table", "Prenota") } <span aria-hidden="true">↗</span></Link>
+        <div className="header-reservation-actions">
+          <Link href="/#new-year-dinner" className="button button-warm header-new-year" onClick={() => setOpen(false)}>{t("New Year Bookings", "Prenota Capodanno")} <span aria-hidden="true">↓</span></Link>
+          <Link href="/booking" className="button header-book">{t("Book a table", "Prenota") } <span aria-hidden="true">↗</span></Link>
+        </div>
         <button className="nav-toggle" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? t("Close menu","Chiudi menu") : t("Open menu", "Apri menu")}><span/><span/></button>
       </div>
     </div>
@@ -76,7 +77,7 @@ function Footer() {
   return <footer className="site-footer" id="contact">
     <div className="wrap footer-grid">
       <div className="footer-brand"><Wordmark light/><p>{t("A little piece of Florence, shared around a table.","Un piccolo angolo di Firenze, da condividere a tavola.")}</p></div>
-      <div><h3>{t("Find us","Dove siamo")}</h3><a href={CONTACT.maps} target="_blank" rel="noreferrer">{CONTACT.address}<br/>50123 Firenze, Italia ↗</a><a href={`tel:${CONTACT.phone}`}>{CONTACT.phoneDisplay}</a><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></div>
+      <div><h3>{t("Find us","Dove siamo")}</h3><a href={CONTACT.maps} target="_blank" rel="noreferrer">{CONTACT.address}<br/>50123 Firenze, Italia ↗</a><a href={`tel:${CONTACT.phone}`}>{t("Phone","Telefono")}: {CONTACT.phoneDisplay}</a><a href={CONTACT.whatsappHref} target="_blank" rel="noreferrer">WhatsApp: {CONTACT.whatsappDisplay}</a><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></div>
       <div><h3>{t("Explore","Esplora")}</h3><Link href="/menu">{t("Our menu","Il menu")}</Link><Link href="/about">{t("Our story","La nostra storia")}</Link><Link href="/gallery">{t("Gallery","Galleria")}</Link><Link href="/booking">{t("Reservations","Prenotazioni")}</Link></div>
       <div><h3>{t("Follow us","Seguici")}</h3><a href={CONTACT.instagram} target="_blank" rel="noreferrer">Instagram ↗</a><a href={CONTACT.maps} target="_blank" rel="noreferrer">Google Maps ↗</a><button className="cookie-link" onClick={() => window.dispatchEvent(new Event("osteria-cookie-settings"))}>{t("Cookie settings","Preferenze cookie")}</button></div>
     </div>

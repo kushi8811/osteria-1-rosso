@@ -1,7 +1,7 @@
 export default function sitemap() {
   const SITE_URL = "https://www.anticaosteria1rosso.com";
 
-  const paths = ["", "/about", "/menu", "/gallery", "/booking", "/new-year"];
+  const paths = ["", "/about", "/menu", "/gallery", "/booking"];
 
   return paths.map((path) => ({
     url: SITE_URL + path,

@@ -1,5 +1,6 @@
 import "./globals.css";
 import SiteShell from "./_components/SiteShell";
+import { CONTACT_DETAILS } from "./_lib/contactDetails.mjs";
 
 const SITE_URL = "https://www.anticaosteria1rosso.com";
 
@@ -35,7 +36,7 @@ export default function RootLayout({ children }) {
     name: "Antica Osteria 1 Rosso",
     url: SITE_URL,
     image: `${SITE_URL}/osteria-images/rimage.jpg`,
-    telephone: "+39 055 9867067",
+    telephone: CONTACT_DETAILS.phoneDisplay,
     email: "osteriaunorosso@gmail.com",
     servesCuisine: ["Tuscan", "Italian"],
     acceptsReservations: true,

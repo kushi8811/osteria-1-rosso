@@ -6,8 +6,18 @@ import Image from "next/image";
 import { CONTACT, IMAGE, useLanguage } from "./SiteShell";
 import Menu2026 from "./Menu2026";
 
-function Picture({ file, alt, className="", priority=false, sizes="(max-width: 720px) 100vw, 50vw" }) {
-  return <div className={`picture ${file==="rimage2.jpg"?"picture-rotate":""} ${className}`}><Image src={IMAGE+file} alt={alt} fill sizes={sizes} priority={priority} /></div>;
+function Picture({ file, alt, className="", priority=false, sizes="(max-width: 720px) 100vw, 50vw", motion }) {
+  const ref=useRef(null);
+  const [seen,setSeen]=useState(false);
+  useEffect(()=>{
+    const node=ref.current;
+    if(!motion||!node||!window.IntersectionObserver||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    const observer=new IntersectionObserver(entries=>{
+      if(entries[0].isIntersecting){setSeen(true);observer.disconnect();}
+    },{threshold:.16});
+    observer.observe(node);return ()=>observer.disconnect();
+  },[motion]);
+  return <div ref={ref} className={`picture ${file==="rimage2.jpg"?"picture-rotate":""} ${className} ${seen?`reveal-${motion}`:""}`}><Image src={IMAGE+file} alt={alt} fill sizes={sizes} priority={priority}/></div>;
 }
 
 function PageIntro({ eyebrow, title, description }) {
@@ -29,7 +39,7 @@ function DishCards() {
   return <section className="section specialties">
     <div className="wrap">
       <div className="section-heading"><div><span className="eyebrow">{t("THE TASTE OF TUSCANY","IL GUSTO DELLA TOSCANA")}</span><h2>{t("Good food. ","Buon cibo. ")}<em>{t("Good company.","Buona compagnia.")}</em></h2></div><Link className="text-link" href="/menu">{t("Discover the menu","Scopri il menu")} <span>↗</span></Link></div>
-      <div className="dish-grid">{dishes.map(d=><Link href="/menu" className="dish-card" key={d.image}><Picture file={d.image} alt={d.title} sizes="(max-width: 700px) 100vw, 33vw"/><div className="dish-card-copy"><div className="dish-card-top"><span className="eyebrow">{d.label}</span><span className="circle-arrow">↗</span></div><h3>{d.title}</h3><p>{d.line}</p></div></Link>)}</div>
+      <div className="dish-grid">{dishes.map(d=><Link href="/menu" className="dish-card" key={d.image}><Picture file={d.image} motion="up" alt={d.title} sizes="(max-width: 700px) 100vw, 33vw"/><div className="dish-card-copy"><div className="dish-card-top"><span className="eyebrow">{d.label}</span><span className="circle-arrow">↗</span></div><h3>{d.title}</h3><p>{d.line}</p></div></Link>)}</div>
     </div>
   </section>;
 }
@@ -60,10 +70,98 @@ function Visit() {
   const {t}=useLanguage();
   return <section className="section visit">
     <div className="wrap visit-grid">
-      <Picture file="gallery12.jpg" className="visit-picture" alt={t("Entrance to Antica Osteria 1 Rosso","Ingresso di Antica Osteria 1 Rosso")}/>
-      <div className="visit-copy"><span className="eyebrow">{t("FIND US IN FLORENCE","VIENI A TROVARCI A FIRENZE")}</span><h2>{t("Your table is ","Il tuo tavolo ti ")}<em>{t("waiting.","aspetta.")}</em></h2><p>{t("Just a short walk from Santa Maria Novella and the Arno, in the heart of historic Florence.","A pochi passi da Santa Maria Novella e dall'Arno, nel cuore della Firenze storica.")}</p><address>{CONTACT.address}<br/>50123 Firenze, Italia<br/><a href={`tel:${CONTACT.phone}`}>{CONTACT.phoneDisplay}</a></address><div className="button-row"><ReserveLink/><a className="button button-outline" href={CONTACT.maps} target="_blank" rel="noreferrer">{t("Get directions","Indicazioni")} ↗</a></div></div>
+      <Picture file="gallery12.jpg" motion="left" className="visit-picture" alt={t("Entrance to Antica Osteria 1 Rosso","Ingresso di Antica Osteria 1 Rosso")}/>
+      <div className="visit-copy"><span className="eyebrow">{t("FIND US IN FLORENCE","VIENI A TROVARCI A FIRENZE")}</span><h2>{t("Your table is ","Il tuo tavolo ti ")}<em>{t("waiting.","aspetta.")}</em></h2><p>{t("In the centre of Florence, close to Ponte Vecchio, the Arno and approximately a five-minute walk from the Duomo.","Nel cuore di Firenze, vicino a Ponte Vecchio e all’Arno, a circa cinque minuti a piedi dal Duomo.")}</p><address>{CONTACT.address}<br/>50123 Firenze, Italia<br/><a href={`tel:${CONTACT.phone}`}>{t("Phone","Telefono")}: {CONTACT.phoneDisplay}</a><br/><a href={CONTACT.whatsappHref} target="_blank" rel="noreferrer">WhatsApp: {CONTACT.whatsappDisplay} ↗</a></address><div className="button-row"><ReserveLink/><a className="button button-outline" href={CONTACT.maps} target="_blank" rel="noreferrer">{t("Get directions","Indicazioni")} ↗</a></div></div>
     </div>
   </section>;
+}
+
+function NewYearFeature() {
+  const {lang,t}=useLanguage();
+  const italian=lang==="it";
+  const poster=italian?"/new-year/menu-it.jpg":"/new-year/menu-en.jpg";
+  return <section className="section celebration-section" id="new-year-dinner">
+    <div className="wrap celebration-card celebration-menu-card">
+      <div className="celebration-main">
+        <span className="eyebrow">{t("31 DECEMBER 2026 · FIRENZE","31 DICEMBRE 2026 · FIRENZE")}</span>
+        <h2>{t("New Year’s Eve ","Cenone di ")}<em>{t("Dinner.","Capodanno.")}</em></h2>
+        <p>{t("Welcome the New Year with a special Florentine steak dinner. Limited seats — reserve directly with us.","Festeggia il nuovo anno con una cena speciale a base di bistecca alla fiorentina. Posti limitati: prenota direttamente con noi.")}</p>
+        <div className="celebration-seatings" aria-label={t("Seating times and prices","Turni e prezzi")}>
+          <div className="celebration-seating"><span>{t("First seating","Primo turno")}</span><time>19:00–21:00</time><strong>€65</strong><small>{t("per person","a persona")}</small></div>
+          <div className="celebration-seating"><span>{t("Second seating","Secondo turno")}</span><time>21:00–00:00</time><strong>€80</strong><small>{t("per person","a persona")}</small></div>
+        </div>
+        <div className="celebration-menu-copy">
+          <h3>{t("The festive menu","Il menu di Capodanno")}</h3>
+          <ul>
+            <li><span>{t("Welcome","Benvenuto")}</span>{t("Welcome flute","Flûte di benvenuto")}</li>
+            <li><span>{t("Starter","Antipasto")}</span>{t("Mixed crostini and traditional cured meats and cheeses board","Crostini misti e tagliere di salumi e formaggi tipici")}</li>
+            <li><span>{t("Main course","Secondo")}</span>{t("Florentine steak with choice of side: potatoes, grilled vegetables or spinach","Bistecca alla fiorentina con contorno a scelta: patate, verdure grigliate o spinaci")}</li>
+            <li><span>{t("Dessert","Dolce")}</span>{t("Tiramisu","Tiramisù")}</li>
+          </ul>
+          <p className="celebration-drinks">{t("Drinks excluded.","Bevande escluse.")}</p>
+        </div>
+        <div className="button-row celebration-actions">
+          <a className="button button-warm" href={`tel:${CONTACT.phone}`}>{t("Call to book","Chiama per prenotare")} ↗</a>
+          <a className="button button-light-outline" href={CONTACT.whatsappHref} target="_blank" rel="noreferrer">WhatsApp ↗</a>
+          <a className="button button-light-outline" href={`mailto:${CONTACT.email}?subject=${encodeURIComponent(t("New Year's Eve dinner","Cenone di Capodanno"))}`}>Email ↗</a>
+        </div>
+        <div className="celebration-contact-lines">
+          <a href={`tel:${CONTACT.phone}`}>{t("Phone","Telefono")}: {CONTACT.phoneDisplay}</a>
+          <a href={CONTACT.whatsappHref} target="_blank" rel="noreferrer">WhatsApp: {CONTACT.whatsappDisplay}</a>
+        </div>
+      </div>
+      <div className="celebration-poster">
+        <a className="celebration-poster-image" href={poster} target="_blank" rel="noreferrer" aria-label={t("Open the New Year's Eve menu at full size","Apri il menu di Capodanno a grandezza intera")}>
+          <Image src={poster} alt={t("English New Year's Eve dinner menu with both seating prices","Menu italiano del cenone di Capodanno con i prezzi dei due turni")} width={italian?1024:864} height={italian?1024:1152} sizes="(max-width: 700px) 90vw, 42vw"/>
+        </a>
+        <div className="celebration-poster-links" aria-label={t("Full-size menus","Menu a grandezza intera")}>
+          <a href="/new-year/menu-en.jpg" target="_blank" rel="noreferrer" lang="en">English menu ↗</a>
+          <a href="/new-year/menu-it.jpg" target="_blank" rel="noreferrer" lang="it">Menu italiano ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>;
+}
+
+function PhotoJourney() {
+  const {t}=useLanguage();
+  const track=useRef(null);
+  const [index,setIndex]=useState(0);
+  const photos=[
+    ["rimage.jpg",t("A place to feel at home","Un luogo dove sentirsi a casa")],
+    ["gallery11.jpg",t("The flavours of Tuscany","I sapori della Toscana")],
+    ["gallery7.jpg",t("A glass with friends","Un calice tra amici")],
+    ["gallery15.jpg",t("Made to be shared","Da condividere")],
+    ["gallery12.jpg",t("Find us in Florence","Vieni a trovarci a Firenze")],
+  ];
+  const [atEnd,setAtEnd]=useState(false);
+  function onScroll(){
+    const el=track.current;if(!el)return;
+    const first=el.children[0],next=el.children[1];
+    const step=next?next.offsetLeft-first.offsetLeft:first.offsetWidth;
+    setIndex(Math.round(el.scrollLeft/step));
+    setAtEnd(el.scrollLeft+el.clientWidth>=el.scrollWidth-4);
+  }
+  function move(delta){
+    const el=track.current;if(!el)return;
+    const next=el.children[1],first=el.children[0];
+    const step=next?next.offsetLeft-first.offsetLeft:first.offsetWidth;
+    el.scrollBy({left:step*delta,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+  }
+  return <section className="section journey-section">
+    <div className="wrap"><div className="section-heading journey-heading"><div><span className="eyebrow">{t("LIFE AT 1 ROSSO","LA VITA A 1 ROSSO")}</span><h2>{t("A little of ","Un po’ della ")}<em>{t("our world.","nostra vita.")}</em></h2></div><div className="journey-controls"><button type="button" onClick={()=>move(-1)} disabled={index===0} aria-label={t("Previous photos","Foto precedenti")}>←</button><button type="button" onClick={()=>move(1)} disabled={atEnd} aria-label={t("Next photos","Foto successive")}>→</button></div></div>
+      <div className="journey-track" ref={track} onScroll={onScroll} tabIndex={0} aria-label={t("Scroll through our restaurant photos","Scorri le foto del ristorante")}>{photos.map(([file,label])=><Link className="journey-card" href="/gallery" key={file}><Picture file={file} alt={label} motion="up" sizes="(max-width: 700px) 85vw, 33vw"/><div className="journey-caption"><span>{label}</span><span aria-hidden="true">↗</span></div></Link>)}</div>
+      <Link className="text-link journey-gallery-link" href="/gallery">{t("Explore our gallery","Esplora la galleria")} ↗</Link>
+    </div>
+  </section>;
+}
+
+function CityLocation() {
+  const {t}=useLanguage();
+  return <section className="section city-section"><div className="wrap city-grid">
+    <div className="city-image-stack"><Picture file="gallery12.jpg" motion="left" alt={t("The restaurant in the historic centre of Florence","Il ristorante nel centro storico di Firenze")}/><Picture file="rimage1.jpg" motion="right" className="city-detail" alt={t("Outside the osteria","All'esterno dell'osteria")}/></div>
+    <div className="story-copy"><span className="eyebrow">{t("THE HEART OF FLORENCE","NEL CUORE DI FIRENZE")}</span><h2>{t("All of Florence, ","Tutta Firenze, ")}<em>{t("just outside.","a due passi.")}</em></h2><p>{t("Explore the historic centre, cross Ponte Vecchio, discover the Arno and stop by for a taste of Tuscany. We are a short walk from Florence’s most iconic sights.","Esplora il centro storico, attraversa Ponte Vecchio, scopri l’Arno e fermati da noi per assaporare la Toscana. Siamo a pochi passi dai luoghi più iconici di Firenze.")}</p><div className="city-landmarks"><div><strong>~5 min</strong><span>{t("on foot to the Duomo","a piedi dal Duomo")}</span></div><div><strong>Ponte Vecchio</strong><span>{t("Nearby, through the historic centre","Vicino, attraverso il centro storico")}</span></div></div><a className="button" href={CONTACT.maps} target="_blank" rel="noreferrer">{t("Find your way here","Come arrivare")} ↗</a></div>
+  </div></section>;
 }
 
 export function HomePage() {
@@ -83,12 +181,13 @@ export function HomePage() {
     </section>
     <div className="heritage-strip"><div className="wrap heritage-inner"><span>{t("SINCE 1960","DAL 1960")}</span><span className="heritage-star">✦</span><span>{t("AUTHENTIC TUSCAN CUISINE","AUTENTICA CUCINA TOSCANA")}</span><span className="heritage-star">✦</span><span>{t("IN THE HEART OF FLORENCE","NEL CUORE DI FIRENZE")}</span></div></div>
     <section className="section intro-section"><div className="wrap story-grid">
-      <div className="story-images"><Picture file="rimage.jpg" alt={t("The warmly lit dining room of Osteria 1 Rosso","La sala accogliente di Osteria 1 Rosso")}/><Picture file="rimage1.jpg" className="story-small" alt={t("A toast outside the osteria","Un brindisi fuori dall'osteria")}/></div>
+      <div className="story-images"><Picture file="rimage.jpg" motion="left" alt={t("The warmly lit dining room of Osteria 1 Rosso","La sala accogliente di Osteria 1 Rosso")}/><Picture file="rimage1.jpg" motion="right" className="story-small" alt={t("A toast outside the osteria","Un brindisi fuori dall'osteria")}/></div>
       <div className="story-copy"><span className="eyebrow">{t("OUR STORY","LA NOSTRA STORIA")}</span><h2>{t("A Florentine tradition,","Una tradizione fiorentina,")}<br/><em>{t("since 1960.","dal 1960.")}</em></h2><p>{t("Tucked away in the historic streets of Florence, Antica Osteria 1 Rosso is a place to slow down, share a meal and savour the flavours of Tuscany.","Tra le strade storiche di Firenze, Antica Osteria 1 Rosso è un luogo dove rallentare, condividere un pasto e assaporare i gusti della Toscana.")}</p><p>{t("Founded by Alberto in 1960, our osteria brings together familiar recipes, rustic charm and the simple joy of being together.","Fondata da Alberto nel 1960, la nostra osteria unisce ricette di famiglia, fascino rustico e il semplice piacere di stare insieme.")}</p><Link href="/about" className="text-link">{t("Discover our story","Scopri la nostra storia")} ↗</Link></div>
     </div></section>
     <DishCards/>
+    <NewYearFeature/>
     <section className="photo-banner"><Picture file="gallery15.jpg" alt={t("Pasta served with care","Pasta servita con cura")}/><div className="photo-banner-copy"><span className="eyebrow">{t("AROUND THE TABLE","INTORNO ALLA TAVOLA")}</span><h2>{t("Eat well.","Mangia bene.")}<br/><em>{t("Live slowly.","Vivi lentamente.")}</em></h2><ReserveLink className="button-warm"/></div></section>
-    <Reviews/><Visit/>
+    <PhotoJourney/><Reviews/><Visit/>
   </>;
 }
 
@@ -98,7 +197,7 @@ export function AboutPage() {
     <PageIntro eyebrow={t("OUR STORY · SINCE 1960","LA NOSTRA STORIA · DAL 1960")} title={<>{t("The soul of " ,"L'anima di ")}<em>{t("Florence.","Firenze.")}</em></>} description={t("An authentic osteria where tradition, hospitality and good food belong together.","Un'autentica osteria dove tradizione, ospitalità e buon cibo si incontrano.")}/>
     <div className="wrap about-hero"><Picture file="rimage.jpg" alt={t("The genuine interior of our osteria","La vera sala della nostra osteria")} priority/><Picture file="rimage2.jpg" alt={t("A meal with friends in Florence","Un pranzo tra amici a Firenze")}/></div>
     <section className="section"><div className="wrap story-grid about-story"><div className="story-copy"><span className="eyebrow">{t("ESTABLISHED IN 1960","DAL 1960")}</span><h2>{t("An old inn,","Un'antica osteria,")}<br/><em>{t("a living tradition.","una tradizione viva.")}</em></h2><p>{t("Founded by Alberto in 1960, our osteria has welcomed locals and travellers between Santa Maria Novella and the Carraia bridge. The warm rustic décor and welcoming tables are an invitation to experience Florence through its food.","Fondata da Alberto nel 1960, la nostra osteria accoglie fiorentini e viaggiatori tra Santa Maria Novella e il Ponte alla Carraia. L'ambiente rustico e i tavoli accoglienti invitano a vivere Firenze attraverso il suo cibo.")}</p><ReserveLink/></div><Picture file="rimage1.jpg" alt={t("A toast in front of our restaurant","Un brindisi davanti al ristorante")}/></div></section>
-    <section className="section chef-section"><div className="wrap story-grid"><Picture file="image3.jpg" alt="Chef Arsen" className="chef-picture"/><div className="story-copy"><span className="eyebrow">{t("MEET THE CHEF","INCONTRA LO CHEF")}</span><h2>Chef <em>Arsen.</em></h2><p>{t("With over 21 years of culinary experience, Chef Arsen brings together the flavours of Italian cuisine, locally inspired ingredients and his own creative flair.","Con oltre 21 anni di esperienza in cucina, lo Chef Arsen unisce i sapori della cucina italiana, ingredienti ispirati al territorio e il suo tocco creativo.")}</p><p>{t("His passion for cooking and genuine hospitality are at the heart of every meal.","La sua passione per la cucina e l'ospitalità autentica sono al centro di ogni piatto.")}</p><Link className="text-link" href="/menu">{t("Explore the menu","Scopri il menu")} ↗</Link></div></div></section>
+    <CityLocation/>
     <Visit/>
   </>;
 }
@@ -135,31 +234,12 @@ function Lightbox({ files, index, setIndex, close, label }) {
   </div>;
 }
 
-function MenuViewer({files,labels,title}) {
-  const {t}=useLanguage();
-  const [current,setCurrent]=useState(0),[index,setIndex]=useState(null);
-  const item=files[current]||files[0];
-  const close=useCallback(()=>setIndex(null),[]);
-  return <div className="wrap menu-layout">
-    <div className="menu-controls"><div className="menu-tab-list" role="group" aria-label={t("Menu sections","Sezioni del menu")}>{labels.map((label,i)=><button key={i} aria-pressed={current===i} onClick={()=>setCurrent(i)}>{label}</button>)}</div><div className="menu-controls-bottom"><button type="button" className="text-link" onClick={()=>setIndex(current)}>{t("Enlarge menu","Ingrandisci menu")} ↗</button><a className="text-link" href={IMAGE+item} target="_blank" rel="noreferrer">{t("Open original","Apri originale")} ↗</a></div><ReserveLink/></div>
-    <div className="menu-display"><button className="menu-image-button" onClick={()=>setIndex(current)} aria-label={t("Enlarge menu page","Ingrandisci pagina del menu")}><Image src={IMAGE+item} alt={labels[current]||title} width={1000} height={1450} sizes="(max-width: 800px) 95vw, 60vw"/></button><div className="menu-pagination"><button onClick={()=>setCurrent((current+files.length-1)%files.length)} aria-label={t("Previous page","Pagina precedente")}>←</button><span>{current+1} / {files.length}</span><button onClick={()=>setCurrent((current+1)%files.length)} aria-label={t("Next page","Pagina successiva")}>→</button></div></div>
-    {index!==null&&<Lightbox files={files} index={index} setIndex={setIndex} close={close} label={title}/>}
-  </div>;
-}
-
 export function MenuPage() {
   const {t}=useLanguage();
   return <><PageIntro eyebrow={t("LA NOSTRA CUCINA","LA NOSTRA CUCINA")} title={<>{t("A taste of ","Un assaggio di ")}<em>{t("Tuscany.","Toscana.")}</em></>} description={t("Discover our original menu: from Tuscan starters and fresh pasta to our Florentine steak and desserts.","Scopri il nostro menu originale: dagli antipasti toscani e la pasta alla bistecca fiorentina e i dolci.")}/>
+    <div className="wrap seasonal-menu-link"><Link href="/#new-year-dinner">{t("31 December — New Year’s Eve dinner, from €65 per person","31 dicembre — Cenone di Capodanno, da €65 a persona")} <span>↗</span></Link></div>
     <Menu2026/>
     <section className="section menu-final"><div className="wrap"><h2>{t("Save a seat at ","Ti aspettiamo alla ")}<em>{t("our table.","nostra tavola.")}</em></h2><ReserveLink/></div></section>
-  </>;
-}
-
-export function NewYearPage() {
-  const {lang,t}=useLanguage();
-  const files=lang==="it"?["new-year-4.jpeg","new-year-3.jpeg"]:["new-year-1.jpeg","new-year-2.jpeg"];
-  return <><PageIntro eyebrow={t("31 DECEMBER","31 DICEMBRE")} title={<>{t("New Year's ","Cena di ")}<em>{t("Eve.","Capodanno.")}</em></>} description={t("Celebrate the arrival of the new year with a special dinner in Florence. Contact us to confirm availability and the current menu.","Festeggia l'arrivo del nuovo anno con una cena speciale a Firenze. Contattaci per confermare disponibilità e menu attuale.")}/>
-    <MenuViewer files={files} labels={[t("Meat menu","Menu di terra"),t("Fish menu","Menu di mare")]} title={t("New Year's Eve menu","Menu di Capodanno")}/>
   </>;
 }
 
